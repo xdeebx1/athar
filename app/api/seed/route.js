@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { seedPerson } from "../../../lib/db";
+
+export const dynamic = "force-dynamic";
+
+/** بذور الموقع: التلاتة الحقيقيين بصورهم. محمي بكلمة سر الأدمن، ومتكرر بدون ضرر. */
+const PEOPLE = [
+  { id: "firyal", name: "الحاجة فريال علي الحداد", gender: "f", photo_url: "/photos/firyal.jpg" },
+  { id: "mansour", name: "الحاج منصور ديب محمد", gender: "m", photo_url: "/photos/mansour.jpg" },
+  { id: "mustafa", name: "الشيخ مصطفى الطباخ", gender: "m", photo_url: "/photos/mustafa.jpg" }
+];
+
+export async function GET(req) {
+  const key = new URL(req.url).searchParams.get("key") || "";
+  const expected = process.env.ADMIN_PASSWORD || "";
+  if (!expected || key !== expected) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const done = [];
+  for (const p of PEOPLE) {
+    const r = await seedPerson(p);
+    done.push({ id: p.id, created: r.created });
+  }
+  return NextResponse.json({ ok: true, done });
+}

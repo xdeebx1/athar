@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "../../components/Header";
@@ -10,6 +12,28 @@ import { getPerson, listPhotos, listMessages } from "../../../lib/db";
 import { ar, num, yearsOf, isMale, DEF_BIO_M, DEF_BIO_F, DEF_STORY_M, DEF_STORY_F } from "../../../lib/fmt";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const p = await getPerson(id);
+  if (!p) return { title: "أثر" };
+  const own = path.join(process.cwd(), "public", "og", `${id}.png`);
+  const og = fs.existsSync(own) ? `/og/${id}.png` : p.photo_url || "/og/athar.png";
+  const desc = p.bio || "مساحة لذكرى " + p.name + " — صوره ودعاء من يحبه.";
+  return {
+    title: p.name,
+    description: desc,
+    openGraph: {
+      title: p.name,
+      description: desc,
+      type: "profile",
+      url: `/p/${id}`,
+      images: [{ url: og, width: 1200, height: 630, alt: p.name }]
+    },
+    twitter: { card: "summary_large_image", title: p.name, description: desc, images: [og] }
+  };
+}
+
 
 export default async function PersonPage({ params }) {
   const { id } = await params;
