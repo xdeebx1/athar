@@ -33,7 +33,11 @@ export async function POST(req) {
     const person = await createPerson({
       name,
       rel,
-      gender: ["أم", "جدّة", "أخت", "عمّة / خالة"].includes(rel) ? "f" : "m",
+      gender: (() => {
+        const g = String(form.get("gender") || "");
+        if (g === "m" || g === "f") return g;
+        return ["أم", "جدّة", "أخت", "عمّة / خالة", "زوجة", "بنت", "ابنة", "خالة", "عمّة"].includes(rel) ? "f" : "m";
+      })(),
       city: String(form.get("city") || "").trim(),
       birth: String(form.get("birth") || "").trim(),
       death: String(form.get("death") || "").trim(),

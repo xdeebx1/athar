@@ -2,11 +2,17 @@
 import { useState } from "react";
 import { ar, num } from "../../lib/fmt";
 
-const DHIKR = [
+const DHIKR = (male) => [
   { t: "سُبْحَانَ اللهِ", n: 33 },
   { t: "لَا إِلَٰهَ إِلَّا اللهُ", n: 100 },
-  { t: "اللَّهُمَّ ارْحَمْهُ وَاغْفِرْ لَهُ", n: 1 },
-  { t: "اللَّهُمَّ اجْعَلْ قَبْرَهُ رَوْضَةً", n: 1 }
+  {
+    t: male ? "اللَّهُمَّ ارْحَمْهُ وَاغْفِرْ لَهُ" : "اللَّهُمَّ ارْحَمْهَا وَاغْفِرْ لَهَا",
+    n: 1
+  },
+  {
+    t: male ? "اللَّهُمَّ اجْعَلْ قَبْرَهُ رَوْضَةً" : "اللَّهُمَّ اجْعَلْ قَبْرَهَا رَوْضَةً",
+    n: 1
+  }
 ];
 const CIRC = 2 * Math.PI * 92;
 
@@ -16,7 +22,10 @@ export default function Tasbih({ personId, initial, male, children }) {
   const [session, setSession] = useState(0);
   const [hist, setHist] = useState([]);
   const [toast, setToast] = useState("");
-  const target = DHIKR[idx].n;
+  const dhikr = DHIKR(male);
+  const target = dhikr[idx].n;
+  const pron = male ? "له" : "لها";
+  const poss = male ? "رصيده" : "رصيدها";
 
   const send = (n) =>
     fetch("/api/tasbih", {
@@ -60,7 +69,7 @@ export default function Tasbih({ personId, initial, male, children }) {
       <div className="tc-head">
         <div>
           <h2>أهدِ {male ? "له" : "لها"} تسبيحة</h2>
-          <p>كل تسبيحة تُكتب صدقة جارية {male ? "له" : "لها"}، وتُضاف إلى رصيده في هذه الصفحة.</p>
+          <p>كل تسبيحة تُكتب صدقة جارية {pron}، وتُضاف إلى {poss} في هذه الصفحة.</p>
         </div>
         <div className="tc-total">
           <b>{num(total)}</b>
@@ -71,7 +80,7 @@ export default function Tasbih({ personId, initial, male, children }) {
       <div className="tc-body">
         <div className="tc-left">
           <div className="dhikr-select" role="group" aria-label="اختر الذكر">
-            {DHIKR.map((d, i) => (
+            {dhikr.map((d, i) => (
               <button
                 key={i}
                 aria-pressed={i === idx}

@@ -1,13 +1,14 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { DEF_BIO_M, DEF_BIO_F } from "../../lib/fmt";
+import { DEF_BIO_M, DEF_BIO_F, FEMALE_RELS } from "../../lib/fmt";
 
-const FEMALE_RELS = ["أم", "جدّة", "أخت", "عمّة / خالة"];
 
 export default function AddForm() {
   const [preview, setPreview] = useState("");
   const [rel, setRel] = useState("جدّ");
+  const [gender, setGender] = useState("m");
+  const [genderTouched, setGenderTouched] = useState(false);
   const [bio, setBio] = useState(DEF_BIO_M);
   const [bioTouched, setBioTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,8 +19,18 @@ export default function AddForm() {
 
   const onRel = (v) => {
     setRel(v);
+    const fem = FEMALE_RELS.includes(v);
+    if (!genderTouched) setGender(fem ? "f" : "m");
     if (!bioTouched || bio === DEF_BIO_M || bio === DEF_BIO_F) {
-      setBio(FEMALE_RELS.includes(v) ? DEF_BIO_F : DEF_BIO_M);
+      setBio(fem ? DEF_BIO_F : DEF_BIO_M);
+    }
+  };
+
+  const onGender = (v) => {
+    setGender(v);
+    setGenderTouched(true);
+    if (!bioTouched || bio === DEF_BIO_M || bio === DEF_BIO_F) {
+      setBio(v === "f" ? DEF_BIO_F : DEF_BIO_M);
     }
   };
 
@@ -44,6 +55,7 @@ export default function AddForm() {
     setError("");
     const fd = new FormData(form);
     fd.set("bio", bio);
+    fd.set("gender", gender);
     const res = await fetch("/api/people", { method: "POST", body: fd });
     setBusy(false);
     if (res.ok) {
@@ -145,11 +157,19 @@ export default function AddForm() {
             </select>
           </div>
           <div className="field">
-            <label htmlFor="f-city">
-              المدينة <em className="tag opt">اختياري</em>
-            </label>
-            <input id="f-city" name="city" placeholder="الإسكندرية" />
+            <label htmlFor="f-gender">النوع</label>
+            <select id="f-gender" name="gender" value={gender} onChange={(e) => onGender(e.target.value)}>
+              <option value="m">ذكر</option>
+              <option value="f">أنثى</option>
+            </select>
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="f-city">
+            المدينة <em className="tag opt">اختياري</em>
+          </label>
+          <input id="f-city" name="city" placeholder="الإسكندرية" />
         </div>
 
         <div className="field">
