@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 const PEOPLE = [
   { id: "firyal", name: "الحاجة فريال علي الحداد", gender: "f", photo_url: "/photos/firyal.jpg" },
   { id: "mansour", name: "الحاج منصور ديب محمد", gender: "m", photo_url: "/photos/mansour.jpg" },
-  { id: "mustafa", name: "الشيخ مصطفى الطباخ", gender: "m", photo_url: "/photos/mustafa.jpg" }
+  { id: "mustafa", name: "الشيخ مصطفى الطباخ", gender: "m", photo_url: "/photos/mustafa.jpg" },
+  { id: "gouda", name: "الحاج جوده محمد عبدالله", gender: "m", photo_url: "https://res.cloudinary.com/is0q0rrb/image/upload/v1798132583/athar/xjoloswuerejhubpvtsi.jpg" },
 ];
 
 export async function GET(req) {
