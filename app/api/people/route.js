@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { createPerson, addPhoto } from "../../../lib/db";
+import { savePhoto } from "../../../lib/storage";
+
+export const runtime = "nodejs";
+
+export async function POST(req) {
+  try {
+    const form = await req.formData();
+    const name = String(form.get("name") || "").trim();
+    if (!name) return NextResponse.json({ error: "الاسم مطلوب" }, { status: 400 });
+
+    const file = form.get("photo");
+    let photoUrl = "";
+    if (file && typeof file === "object" && file.size > 0) {
+      if (file.size > 8 * 1024 * 1024) {
+        return NextResponse.json({ error: "الصورة أكبر من ٨ ميجابايت" }, { status: 400 });
+      }
+      if (!String(file.type).startsWith("image/")) {
+        return NextResponse.json({ error: "الملف لازم يكون صورة" }, { status: 400 });
+      }
+      const buf = Buffer.from(await file.arrayBuffer());
+      photoUrl = await savePhoto(buf, file.type);
+    }
+
+    const rel = String(form.get("rel") || "");
+    const extras = form.getAll("photos").filter((f) => f && typeof f === "object" && f.size > 0).slice(0, 8);
+    const extraUrls = [];
+    for (const f of extras) {
+      if (!String(f.type).startsWith("image/") || f.size > 8 * 1024 * 1024) continue;
+      extraUrls.push(await savePhoto(Buffer.from(await f.arrayBuffer()), f.type));
+    }
+    const person = await createPerson({
+      name,
+      rel,
+      gender: ["أم", "جدّة", "أخت", "عمّة / خالة"].includes(rel) ? "f" : "m",
+      city: String(form.get("city") || "").trim(),
+      birth: String(form.get("birth") || "").trim(),
+      death: String(form.get("death") || "").trim(),
+      bio: String(form.get("bio") || "").trim(),
+      privacy: String(form.get("privacy") || "public"),
+      photo_url: photoUrl
+    });
+    for (let i = 0; i < extraUrls.length; i++) await addPhoto(person.id, extraUrls[i], "", i);
+    return NextResponse.json({ ok: true, id: person.id, status: person.status });
+  } catch (e) {
+    return NextResponse.json({ error: e.message || "خطأ غير متوقع" }, { status: 500 });
+  }
+}
