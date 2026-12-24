@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { addPhoto, getPerson } from "../../../../../lib/db";
-import { savePhoto } from "../../../../../lib/storage";
+import { addPhoto, getPerson, deletePhotoById } from "../../../../../lib/db";
+import { savePhoto, deletePhotoByUrl } from "../../../../../lib/storage";
 import { isAdmin } from "../../../../../lib/auth";
 
 export const runtime = "nodejs";
@@ -19,4 +19,14 @@ export async function POST(req, { params }) {
     await addPhoto(id, url, "", sort++);
   }
   return NextResponse.json({ ok: true, added: files.length });
+}
+
+export async function DELETE(req, { params }) {
+  if (!(await isAdmin())) return NextResponse.json({ error: "غير مصرّح" }, { status: 401 });
+  const { id } = await params;
+  const photoId = new URL(req.url).searchParams.get("photoId") || "";
+  if (!photoId) return NextResponse.json({ error: "مفيش صورة محددة" }, { status: 400 });
+  const url = await deletePhotoById(photoId);
+  if (url) await deletePhotoByUrl(url);
+  return NextResponse.json({ ok: true });
 }

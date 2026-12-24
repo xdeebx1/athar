@@ -44,6 +44,7 @@ export default async function PersonPage({ params }) {
   const years = yearsOf(p);
   const bio = p.bio || (male ? DEF_BIO_M : DEF_BIO_F);
   const story = p.story && p.story.length ? p.story : [male ? DEF_STORY_M : DEF_STORY_F];
+  const moments = Array.isArray(p.moments) ? p.moments : [];
   const extras = (await listPhotos(p.id)).filter((ph) => ph.url !== p.photo_url);
   const messages = await listMessages(p.id);
 
@@ -105,7 +106,19 @@ export default async function PersonPage({ params }) {
 
           <section className="section">
             <h2>لحظات</h2>
-            <div className="ph-box">لم تُضَف لحظات بعد.</div>
+            {moments.length ? (
+              <div className="moments">
+                {moments.map((m, i) => (
+                  <article className="moment" key={i}>
+                    {m.year ? <time>{ar(m.year)}</time> : null}
+                    {m.title ? <h4>{m.title}</h4> : null}
+                    {m.body ? <p>{m.body}</p> : null}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="ph-box">لم تُضَف لحظات بعد.</div>
+            )}
           </section>
 
           <section className="section">
