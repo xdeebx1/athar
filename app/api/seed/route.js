@@ -9,6 +9,7 @@ const PEOPLE = [
   { id: "mansour", name: "الحاج منصور ديب محمد", gender: "m", photo_url: "/photos/mansour.jpg" },
   { id: "mustafa", name: "الشيخ مصطفى الطباخ", gender: "m", photo_url: "/photos/mustafa.jpg" },
   { id: "gouda", name: "الحاج جوده محمد عبدالله", gender: "m", photo_url: "https://res.cloudinary.com/is0q0rrb/image/upload/v1798132583/athar/xjoloswuerejhubpvtsi.jpg" },
+  { id: "narjes", name: "نرجس امين الحداد", gender: "f", photo_url: "https://res.cloudinary.com/is0q0rrb/image/upload/v1798132612/athar/cfemruvcuw9sicukad1l.jpg" },
 ];
 
 export async function GET(req) {
