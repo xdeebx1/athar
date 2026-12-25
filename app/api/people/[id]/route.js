@@ -1,11 +1,32 @@
 import { NextResponse } from "next/server";
-import { setStatus, deletePerson, getPerson, updatePerson } from "../../../../lib/db";
+import { setStatus, deletePerson, getPerson, updatePerson, listPhotos, listMessages } from "../../../../lib/db";
 import { isAdmin } from "../../../../lib/auth";
 import { deletePhotoByUrl } from "../../../../lib/storage";
+import { publicPerson, publicPhoto, publicMessage } from "../../../../lib/public";
 
 export const runtime = "nodejs";
 
 const clean = (v, max = 4000) => String(v ?? "").trim().slice(0, max);
+
+/** قراءة: صفحة شخص منشور واحدة — بياناته + صوره + الدعوات الموافق عليها */
+export async function GET(_req, { params }) {
+  const { id } = await params;
+  const p = await getPerson(id);
+  if (!p || p.status !== "approved") {
+    return NextResponse.json({ error: "الشخص غير موجود" }, { status: 404 });
+  }
+  const photos = (await listPhotos(p.id)).map(publicPhoto);
+  const messages = (await listMessages(p.id)).map(publicMessage);
+  return NextResponse.json({
+    person: {
+      ...publicPerson(p),
+      story: Array.isArray(p.story) ? p.story : [],
+      moments: Array.isArray(p.moments) ? p.moments : []
+    },
+    photos,
+    messages
+  });
+}
 
 export async function PATCH(req, { params }) {
   if (!(await isAdmin())) return NextResponse.json({ error: "غير مصرّح" }, { status: 401 });

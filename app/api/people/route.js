@@ -1,8 +1,22 @@
 import { NextResponse } from "next/server";
-import { createPerson, addPhoto } from "../../../lib/db";
+import { createPerson, addPhoto, listPeople, searchPeople } from "../../../lib/db";
 import { savePhoto } from "../../../lib/storage";
+import { publicPerson } from "../../../lib/public";
 
 export const runtime = "nodejs";
+
+/** قراءة: قائمة/بحث في الأسماء المنشورة فقط (المعلّق والمرفوض ما يظهروش) */
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const q = String(searchParams.get("q") || "").trim().slice(0, 80);
+  const rawLimit = Number.parseInt(searchParams.get("limit") || "20", 10);
+  const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 20, 1), 50);
+
+  const found = q ? await searchPeople(q) : await listPeople({ status: "approved" });
+  const people = found.slice(0, limit).map(publicPerson);
+
+  return NextResponse.json({ query: q, total: found.length, count: people.length, people });
+}
 
 export async function POST(req) {
   try {
